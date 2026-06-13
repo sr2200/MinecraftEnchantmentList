@@ -1,0 +1,2 @@
+# MinecraftEnchantmentList-
+マインクラストのエンチャント一覧
