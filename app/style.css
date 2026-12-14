@@ -92,6 +92,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .status {
   min-height: 24px;
   margin: 8px 0;

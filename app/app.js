@@ -13,7 +13,7 @@ const statusMessage = document.querySelector("#status");
 let enchantments = [];
 let namesById = new Map();
 let checked = new Set();
-let saveFailed = false;
+let saveError = ""; // 保存に失敗している間のメッセージ。空なら保存できている
 let statusTimer;
 
 function knownIdsOnly(ids) {
@@ -34,27 +34,35 @@ function loadChecked() {
 function saveChecked() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked]));
-    if (saveFailed) {
-      saveFailed = false;
+    if (saveError) {
+      saveError = "";
       setStatus("");
     }
     return true;
   } catch (error) {
-    saveFailed = true;
-    setStatus(`チェック状態を保存できませんでした：${error.message}`, { sticky: true });
+    saveError = `チェック状態を保存できませんでした：${error.message}`;
+    setStatus(saveError, { sticky: true });
     return false;
   }
 }
 
-// sticky でないメッセージは数秒で消す
+// sticky でないメッセージは数秒で消す。保存に失敗している間は、消えたあとに保存エラーを出し直す
 function setStatus(message, { sticky = false } = {}) {
   clearTimeout(statusTimer);
-  statusMessage.textContent = message;
+  statusMessage.textContent = message || saveError;
   if (message && !sticky) {
     statusTimer = setTimeout(() => {
-      statusMessage.textContent = "";
+      statusMessage.textContent = saveError;
     }, 5000);
   }
+}
+
+// 検索用に表記をそろえる（全角半角・大文字小文字・カタカナをひらがなに）
+function normalizeForSearch(text) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0x60));
 }
 
 function escapeHtml(value) {
@@ -77,12 +85,12 @@ function updateProgress() {
 }
 
 function render() {
-  const query = searchInput.value.trim().toLowerCase();
+  const query = normalizeForSearch(searchInput.value.trim());
   const grouped = new Map();
 
   enchantments.forEach((item) => {
     if (missingOnly.checked && checked.has(item.id)) return;
-    if (query && !`${item.japaneseName} ${item.englishName} ${item.id}`.toLowerCase().includes(query)) return;
+    if (query && !normalizeForSearch(`${item.japaneseName} ${item.englishName} ${item.id}`).includes(query)) return;
 
     if (!grouped.has(item.category)) grouped.set(item.category, []);
     grouped.get(item.category).push(item);
@@ -164,6 +172,12 @@ function onToggle(item, input, card) {
 }
 
 exportButton.addEventListener("click", () => {
+  // 一覧を読み込めていないときに書き出すと、空のバックアップで上書きしてしまうため止める
+  if (enchantments.length === 0) {
+    setStatus("エンチャント一覧が読み込まれていないため、書き出せません");
+    return;
+  }
+
   const backup = {
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -197,9 +211,11 @@ importInput.addEventListener("change", async () => {
     if (!Array.isArray(ids)) throw new Error("チェック状態の配列形式ではありません");
 
     const imported = knownIdsOnly(ids);
+    const ignored = ids.filter((id) => !imported.has(id)).length;
+    const ignoredNote = ignored > 0 ? `\n（${ignored} 件は一覧にないため無視します）` : "";
 
     const ok = confirm(
-      `${imported.size} 件のチェック状態を読み込みます。\n現在のチェック状態（${checked.size} 件）は置き換えられます。よろしいですか？`,
+      `${imported.size} 件のチェック状態を読み込みます。${ignoredNote}\n現在のチェック状態（${checked.size} 件）は置き換えられます。よろしいですか？`,
     );
     if (!ok) {
       setStatus("読み込みを取り消しました");
@@ -227,7 +243,11 @@ window.addEventListener("storage", (event) => {
   if (event.key !== null && event.key !== STORAGE_KEY) return;
   checked = loadChecked();
   updateProgress();
+
+  // 描き直すとチェックボックスが作り直されるので、フォーカスを元の要素へ戻す
+  const focusedId = document.activeElement?.id;
   render();
+  if (focusedId) document.getElementById(focusedId)?.focus();
 });
 
 async function initialize() {
@@ -249,6 +269,8 @@ async function initialize() {
 
     updateProgress();
     render();
+    exportButton.disabled = false;
+    importButton.disabled = false;
   } catch (error) {
     progress.textContent = "データを読み込めませんでした";
     setStatus(`enchantments.json の読み込みに失敗しました：${error.message}`, { sticky: true });

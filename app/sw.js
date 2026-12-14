@@ -1,5 +1,5 @@
 // アプリのファイルを変更したら CACHE_VERSION を上げる（古いキャッシュが消え、新しいファイルが入る）
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_NAME = `enchantment-checker-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -14,13 +14,27 @@ const APP_FILES = [
   "./icons/icon-512.png",
 ];
 
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(APP_FILES.map(async (url) => {
+    // cache: "reload" でブラウザのHTTPキャッシュを通さず、必ずサーバーから最新を取る
+    const response = await fetch(new Request(url, { cache: "reload" }));
+    if (!response.ok) throw new Error(`${url} の取得に失敗しました（HTTP ${response.status}）`);
+
+    // リダイレクトを経た応答はページの表示に使えない（ブラウザが拒否する）ので、作り直してから保存する
+    const clean = response.redirected
+      ? new Response(await response.blob(), {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      })
+      : response;
+    await cache.put(url, clean);
+  }));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      // cache: "reload" でブラウザのHTTPキャッシュを通さず、必ずサーバーから最新を取る
-      .then((cache) => cache.addAll(APP_FILES.map((url) => new Request(url, { cache: "reload" }))))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
