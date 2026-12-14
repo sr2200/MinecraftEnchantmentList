@@ -14,6 +14,7 @@ let enchantments = [];
 let namesById = new Map();
 let checked = new Set();
 let saveError = ""; // 保存に失敗している間のメッセージ。空なら保存できている
+let notice = ""; // 消さずに残しておくお知らせ（保存データの控えの場所など）
 let statusTimer;
 
 // 一覧にないIDも捨てずに持っておく（新しい版で増えたエンチャントのチェックを、古い版の画面が消さないため）。
@@ -28,30 +29,46 @@ function countKnown(ids) {
 
 const UNREADABLE_KEY = `${STORAGE_KEY}-unreadable`;
 
-// 保存データが読めない形なら、上書きで失わないように別の名前で控えを取ってから空の状態で始める
+// 読めない保存データを別の名前で控え、控えた名前を返す（控えられなければ null）。
+// 同じ内容の控えがすでにあればそれを使い、別の内容の控えは上書きしない
+function backupUnreadable(raw) {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(UNREADABLE_KEY) && localStorage.getItem(key) === raw) return key;
+    }
+    const key = localStorage.getItem(UNREADABLE_KEY) === null
+      ? UNREADABLE_KEY
+      : `${UNREADABLE_KEY}-${Date.now()}`;
+    localStorage.setItem(key, raw);
+    return key;
+  } catch {
+    return null;
+  }
+}
+
+// 保存してあるチェック状態を読む。
+// 読めない形なら、上書きで失わないように控えを取り { ids: null, backupKey } を返す
 function loadChecked() {
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
   } catch {
-    return new Set();
+    return { ids: new Set() };
   }
-  if (raw === null) return new Set();
+  if (raw === null) return { ids: new Set() };
 
   try {
     const saved = JSON.parse(raw);
-    if (Array.isArray(saved)) return stringIdsOnly(saved);
+    if (Array.isArray(saved)) return { ids: stringIdsOnly(saved) };
   } catch {
     // 下で控えを取る
   }
+  return { ids: null, backupKey: backupUnreadable(raw) };
+}
 
-  try {
-    localStorage.setItem(UNREADABLE_KEY, raw);
-    setStatus(`保存データを読めなかったため、空の状態で始めます（元のデータは ${UNREADABLE_KEY} に控えました）`, { sticky: true });
-  } catch {
-    setStatus("保存データを読めなかったため、空の状態で始めます", { sticky: true });
-  }
-  return new Set();
+function backupNote(backupKey) {
+  return backupKey ? `（元のデータは ${backupKey} に控えました）` : "";
 }
 
 function saveChecked() {
@@ -59,25 +76,32 @@ function saveChecked() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked]));
     if (saveError) {
       saveError = "";
-      setStatus("");
+      showPersistentStatus();
     }
     return true;
   } catch (error) {
     saveError = `チェック状態を保存できませんでした：${error.message}`;
-    setStatus(saveError, { sticky: true });
+    showPersistentStatus();
     return false;
   }
 }
 
-// sticky でないメッセージは数秒で消す。保存に失敗している間は、消えたあとに保存エラーを出し直す
-function setStatus(message, { sticky = false } = {}) {
+// 残しておくメッセージ（保存エラーを優先し、なければお知らせ）を表示する
+function showPersistentStatus() {
   clearTimeout(statusTimer);
-  statusMessage.textContent = message || saveError;
-  if (message && !sticky) {
-    statusTimer = setTimeout(() => {
-      statusMessage.textContent = saveError;
-    }, 5000);
-  }
+  statusMessage.textContent = saveError || notice;
+}
+
+function setNotice(message) {
+  notice = message;
+  showPersistentStatus();
+}
+
+// 一時的なメッセージを出す。5秒後に、残しておくメッセージへ戻す
+function setStatus(message) {
+  clearTimeout(statusTimer);
+  statusMessage.textContent = message;
+  statusTimer = setTimeout(showPersistentStatus, 5000);
 }
 
 // 検索用に表記をそろえる（全角半角・大文字小文字・カタカナをひらがなに）
@@ -204,7 +228,16 @@ function renderKeepingFocus() {
   (target ?? searchInput).focus();
 }
 
-exportButton.addEventListener("click", () => {
+// iPad・iPhone のホーム画面から開いているか。iPadOS の Safari は Mac として名乗るので、タッチ対応かどうかでも見分ける
+function isAppleHomeScreenApp() {
+  const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const isStandalone = navigator.standalone === true
+    || window.matchMedia("(display-mode: standalone)").matches;
+  return isAppleTouch && isStandalone;
+}
+
+exportButton.addEventListener("click", async () => {
   // 一覧を読み込めていないときに書き出すと、空のバックアップで上書きしてしまうため止める
   if (enchantments.length === 0) {
     setStatus("エンチャント一覧が読み込まれていないため、書き出せません");
@@ -216,11 +249,24 @@ exportButton.addEventListener("click", () => {
     exportedAt: new Date().toISOString(),
     checked: [...checked],
   };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+  const fileName = "minecraft-enchantment-checks.json";
+  const file = new File([JSON.stringify(backup, null, 2)], fileName, { type: "application/json" });
+
+  // iPad・iPhone のホーム画面から開いたアプリでは <a download> が動かないことがあるため、共有シートでファイルを渡す
+  if (isAppleHomeScreenApp() && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      setStatus("チェック状態を書き出しました");
+    } catch (error) {
+      setStatus(error.name === "AbortError" ? "書き出しを取り消しました" : `書き出しに失敗しました：${error.message}`);
+    }
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "minecraft-enchantment-checks.json";
+  link.download = fileName;
   document.body.append(link);
   link.click();
   link.remove();
@@ -279,7 +325,12 @@ missingOnly.addEventListener("change", render);
 window.addEventListener("storage", (event) => {
   if (enchantments.length === 0) return;
   if (event.key !== null && event.key !== STORAGE_KEY) return;
-  const stored = loadChecked();
+  const { ids: stored, backupKey } = loadChecked();
+  if (stored === null) {
+    // 別の画面が読めない形で保存した。この画面のチェック状態はそのまま保つ（空で置き換えて上書きしないため）
+    setNotice(`別の画面で保存されたデータを読めなかったため、この画面のチェック状態をそのまま使います${backupNote(backupKey)}`);
+    return;
+  }
   if (saveError) {
     // この画面のチェックは保存できていないので、置き換えると消えてしまう。両方を合わせて保存し直す
     checked = new Set([...checked, ...stored]);
@@ -298,7 +349,11 @@ async function initialize() {
     enchantments = await response.json();
     namesById = new Map(enchantments.map((item) => [item.id, item.japaneseName]));
 
-    checked = loadChecked();
+    const { ids, backupKey } = loadChecked();
+    checked = ids ?? new Set();
+    if (ids === null) {
+      setNotice(`保存データを読めなかったため、空の状態で始めます${backupNote(backupKey)}`);
+    }
 
     updateProgress();
     render();
@@ -306,7 +361,7 @@ async function initialize() {
     importButton.disabled = false;
   } catch (error) {
     progress.textContent = "データを読み込めませんでした";
-    setStatus(`enchantments.json の読み込みに失敗しました：${error.message}`, { sticky: true });
+    setNotice(`enchantments.json の読み込みに失敗しました：${error.message}`);
   }
 }
 
