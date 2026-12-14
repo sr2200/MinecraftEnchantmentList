@@ -12,12 +12,20 @@ const statusMessage = document.querySelector("#status");
 
 let enchantments = [];
 let namesById = new Map();
-let checked = loadChecked();
+let checked = new Set();
+let saveFailed = false;
+let statusTimer;
 
+function knownIdsOnly(ids) {
+  const knownIds = new Set(enchantments.map((item) => item.id));
+  return new Set(ids.filter((id) => typeof id === "string" && knownIds.has(id)));
+}
+
+// 一覧にないID（古いデータや壊れた値）は捨てる。一覧の読み込み後に呼ぶこと
 function loadChecked() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return new Set(Array.isArray(saved) ? saved : []);
+    return knownIdsOnly(Array.isArray(saved) ? saved : []);
   } catch {
     return new Set();
   }
@@ -26,15 +34,27 @@ function loadChecked() {
 function saveChecked() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked]));
+    if (saveFailed) {
+      saveFailed = false;
+      setStatus("");
+    }
     return true;
   } catch (error) {
-    setStatus(`チェック状態を保存できませんでした：${error.message}`);
+    saveFailed = true;
+    setStatus(`チェック状態を保存できませんでした：${error.message}`, { sticky: true });
     return false;
   }
 }
 
-function setStatus(message) {
+// sticky でないメッセージは数秒で消す
+function setStatus(message, { sticky = false } = {}) {
+  clearTimeout(statusTimer);
   statusMessage.textContent = message;
+  if (message && !sticky) {
+    statusTimer = setTimeout(() => {
+      statusMessage.textContent = "";
+    }, 5000);
+  }
 }
 
 function escapeHtml(value) {
@@ -176,8 +196,7 @@ importInput.addEventListener("change", async () => {
     const ids = Array.isArray(backup) ? backup : backup?.checked;
     if (!Array.isArray(ids)) throw new Error("チェック状態の配列形式ではありません");
 
-    const knownIds = new Set(enchantments.map((item) => item.id));
-    const imported = new Set(ids.filter((id) => typeof id === "string" && knownIds.has(id)));
+    const imported = knownIdsOnly(ids);
 
     const ok = confirm(
       `${imported.size} 件のチェック状態を読み込みます。\n現在のチェック状態（${checked.size} 件）は置き換えられます。よろしいですか？`,
@@ -202,17 +221,37 @@ importInput.addEventListener("change", async () => {
 searchInput.addEventListener("input", render);
 missingOnly.addEventListener("change", render);
 
+// 別のタブやインストールしたアプリで保存されたら、そちらの内容に合わせる（上書きで消さないため）
+window.addEventListener("storage", (event) => {
+  if (enchantments.length === 0) return;
+  if (event.key !== null && event.key !== STORAGE_KEY) return;
+  checked = loadChecked();
+  updateProgress();
+  render();
+});
+
 async function initialize() {
   try {
     const response = await fetch("./enchantments.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     enchantments = await response.json();
     namesById = new Map(enchantments.map((item) => [item.id, item.japaneseName]));
+
+    checked = loadChecked();
+    // 一覧にないIDを捨てた結果を保存し直す
+    let stored = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // 読めない環境では何もしない（loadChecked が空の状態を返している）
+    }
+    if (stored !== null && stored !== JSON.stringify([...checked])) saveChecked();
+
     updateProgress();
     render();
   } catch (error) {
     progress.textContent = "データを読み込めませんでした";
-    setStatus(`enchantments.json の読み込みに失敗しました：${error.message}`);
+    setStatus(`enchantments.json の読み込みに失敗しました：${error.message}`, { sticky: true });
   }
 }
 

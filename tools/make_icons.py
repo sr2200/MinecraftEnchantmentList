@@ -16,15 +16,17 @@ ART = [
     ".BBBBBBBBSSS",
     ".BCCCCCCCBS.",
     ".BCLLLLLCB..",
-    ".BCLCCCLCB..",
+    ".BCLCCCLCB.S",
     ".BCLLLLLCB..",
     ".BCCCCCCCB..",
     ".BCCCCCCCB..",
     ".BCCCCCCCB..",
     ".BPPPPPPPB..",
     ".BBBBBBBBB..",
-    "S...........",
+    "............",
 ]
+
+SAFE_RADIUS = 0.4  # マスカブルアイコンのセーフゾーン（キャンバスに対する半径の割合）
 
 COLORS = {
     ".": (0x11, 0x18, 0x27),  # 背景（アプリの背景色と同じ）
@@ -65,7 +67,26 @@ def make_png(size: int) -> bytes:
     )
 
 
+def check_safe_zone() -> None:
+    """背景以外のマスの四隅がすべてセーフゾーン内にあることを確かめる。"""
+    center = GRID / 2
+    limit = SAFE_RADIUS * GRID
+    for ay, row in enumerate(ART):
+        for ax, ch in enumerate(row):
+            if ch == ".":
+                continue
+            gx, gy = ax + OFFSET, ay + OFFSET
+            for cx, cy in ((gx, gy), (gx + 1, gy), (gx, gy + 1), (gx + 1, gy + 1)):
+                dist = ((cx - center) ** 2 + (cy - center) ** 2) ** 0.5
+                if dist > limit:
+                    raise SystemExit(
+                        f"art ({ax}, {ay}) '{ch}' is outside the safe zone: "
+                        f"{dist / GRID:.3f} > {SAFE_RADIUS}"
+                    )
+
+
 def main() -> None:
+    check_safe_zone()
     out = Path(__file__).resolve().parent.parent / "app" / "icons"
     out.mkdir(parents=True, exist_ok=True)
     for size in (180, 192, 512):

@@ -1,5 +1,5 @@
 // アプリのファイルを変更したら CACHE_VERSION を上げる（古いキャッシュが消え、新しいファイルが入る）
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `enchantment-checker-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -17,7 +17,8 @@ const APP_FILES = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_FILES))
+      // cache: "reload" でブラウザのHTTPキャッシュを通さず、必ずサーバーから最新を取る
+      .then((cache) => cache.addAll(APP_FILES.map((url) => new Request(url, { cache: "reload" }))))
       .then(() => self.skipWaiting()),
   );
 });
