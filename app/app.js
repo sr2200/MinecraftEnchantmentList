@@ -13,6 +13,8 @@ const statusMessage = document.querySelector("#status");
 let enchantments = [];
 let namesById = new Map();
 let checked = new Set();
+// 保存先に入っているとわかっているチェック状態。保存に失敗している間に、この画面で変えた分を割り出すのに使う
+let lastSaved = new Set();
 let saveError = ""; // 保存に失敗している間のメッセージ。空なら保存できている
 let notice = ""; // 消さずに残しておくお知らせ（保存データの控えの場所など）
 let statusTimer;
@@ -74,6 +76,7 @@ function backupNote(backupKey) {
 function saveChecked() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked]));
+    lastSaved = new Set(checked);
     if (saveError) {
       saveError = "";
       showPersistentStatus();
@@ -310,7 +313,10 @@ importInput.addEventListener("change", async () => {
     const saved = saveChecked();
     updateProgress();
     render();
-    if (saved) setStatus("チェック状態を読み込みました");
+    if (saved) {
+      setNotice(""); // 読み込みで状態を取り直したので、前のお知らせは消す
+      setStatus("チェック状態を読み込みました");
+    }
   } catch (error) {
     setStatus(`読み込みに失敗しました：${error.message}`);
   } finally {
@@ -331,12 +337,19 @@ window.addEventListener("storage", (event) => {
     setNotice(`別の画面で保存されたデータを読めなかったため、この画面のチェック状態をそのまま使います${backupNote(backupKey)}`);
     return;
   }
+  setNotice(""); // 正常なデータで同期できたので、前のお知らせは消す
+
   if (saveError) {
-    // この画面のチェックは保存できていないので、置き換えると消えてしまう。両方を合わせて保存し直す
-    checked = new Set([...checked, ...stored]);
+    // この画面で変えた分はまだ保存できていない。最後に保存できた状態からの差分（付けた分と外した分）だけを、
+    // 別の画面の内容に重ねて保存し直す（単純に足し合わせると、別の画面で外したチェックが元に戻ってしまうため）
+    const added = [...checked].filter((id) => !lastSaved.has(id));
+    const removed = new Set([...lastSaved].filter((id) => !checked.has(id)));
+    checked = new Set([...stored, ...added].filter((id) => !removed.has(id)));
+    lastSaved = stored;
     saveChecked();
   } else {
     checked = stored;
+    lastSaved = new Set(stored);
   }
   updateProgress();
   renderKeepingFocus();
@@ -351,6 +364,7 @@ async function initialize() {
 
     const { ids, backupKey } = loadChecked();
     checked = ids ?? new Set();
+    lastSaved = new Set(checked);
     if (ids === null) {
       setNotice(`保存データを読めなかったため、空の状態で始めます${backupNote(backupKey)}`);
     }

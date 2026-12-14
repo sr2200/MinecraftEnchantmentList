@@ -1,5 +1,5 @@
 // アプリのファイルを変更したら CACHE_VERSION を上げる（古いキャッシュが消え、新しいファイルが入る）
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const CACHE_NAME = `enchantment-checker-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -14,16 +14,24 @@ const APP_FILES = [
   "./icons/icon-512.png",
 ];
 
+const STAGING_NAME = `${CACHE_NAME}-staging`;
+
+// いったん作業用のキャッシュに全部取り込み、すべて成功してから本番のキャッシュへ移す。
+// 途中で失敗しても本番のキャッシュには触れないので、古い版と新しい版のファイルが混ざらない
+// （CACHE_VERSION を上げ忘れて、今の版と同じ名前のキャッシュに入れる場合も含む）
 async function precache() {
-  // 同じ名前のキャッシュを今の版が使っている場合（sw.js だけ変えてバージョンを上げ忘れたときなど）は、失敗しても消さない
-  const existedBefore = await caches.has(CACHE_NAME);
-  const cache = await caches.open(CACHE_NAME);
+  await caches.delete(STAGING_NAME);
+  const staging = await caches.open(STAGING_NAME);
   try {
-    await Promise.all(APP_FILES.map((url) => cacheFile(cache, url)));
-  } catch (error) {
-    // 作りかけのキャッシュを残さない
-    if (!existedBefore) await caches.delete(CACHE_NAME);
-    throw error;
+    await Promise.all(APP_FILES.map((url) => cacheFile(staging, url)));
+
+    const cache = await caches.open(CACHE_NAME);
+    const requests = await staging.keys();
+    await Promise.all(requests.map(async (request) => {
+      await cache.put(request, await staging.match(request));
+    }));
+  } finally {
+    await caches.delete(STAGING_NAME);
   }
 }
 

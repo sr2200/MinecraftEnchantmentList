@@ -174,7 +174,8 @@
       "smite",
       "bane_of_arthropods",
       "breach",
-      "density"
+      "density",
+      "impaling"
     ],
     "notes": ""
   },
@@ -190,7 +191,8 @@
       "sharpness",
       "bane_of_arthropods",
       "breach",
-      "density"
+      "density",
+      "impaling"
     ],
     "notes": ""
   },
@@ -206,7 +208,8 @@
       "sharpness",
       "smite",
       "breach",
-      "density"
+      "density",
+      "impaling"
     ],
     "notes": ""
   },
@@ -277,7 +280,8 @@
       "breach",
       "sharpness",
       "smite",
-      "bane_of_arthropods"
+      "bane_of_arthropods",
+      "impaling"
     ],
     "notes": "落下攻撃のダメージが上がる"
   },
@@ -293,7 +297,8 @@
       "density",
       "sharpness",
       "smite",
-      "bane_of_arthropods"
+      "bane_of_arthropods",
+      "impaling"
     ],
     "notes": "相手の防具の効果を下げる"
   },
@@ -449,8 +454,14 @@
     "category": "トライデント",
     "targets": "トライデント",
     "anvilOnly": "",
-    "conflicts": [],
-    "notes": ""
+    "conflicts": [
+      "sharpness",
+      "smite",
+      "bane_of_arthropods",
+      "density",
+      "breach"
+    ],
+    "notes": "競合はエンチャント本どうしを金床で合成するときだけ関係する"
   },
   {
     "id": "riptide",
