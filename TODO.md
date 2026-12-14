@@ -30,10 +30,12 @@
 
 ### 3. PWA化
 
-- [ ] `app/manifest.webmanifest`（アプリ名、アイコン、`"display": "standalone"`）
-- [ ] `app/sw.js`（Service Workerで全ファイルをキャッシュし、オフラインで動かす）
-- [ ] `app/icons/` に 192px と 512px のアイコンを置く
-- [ ] `index.html` に manifest の読み込みと Service Worker の登録を追加する
+- [x] `app/manifest.webmanifest`（アプリ名、アイコン、`"display": "standalone"`）
+- [x] `app/sw.js`（Service Workerで全ファイルをキャッシュし、オフラインで動かす）
+  - アプリのファイルを変更したら `sw.js` の `CACHE_VERSION` を上げる（上げないと古いキャッシュが使われ続ける）
+- [x] `app/icons/` に 192px と 512px のアイコンを置く
+  - `tools/make_icons.py` で生成（iOS用の180pxも作る）
+- [x] `index.html` に manifest の読み込みと Service Worker の登録を追加する
 
 ### 4. 公開
 
