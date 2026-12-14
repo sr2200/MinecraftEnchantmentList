@@ -39,6 +39,22 @@
 
 ### 4. 公開
 
-- [ ] GitHub Pages で公開する
+使う端末は iPad の想定。
+
+- [x] GitHub Pages で試しに公開する（2026-12-14）
+  - 公開元：`docs/enchantment-list` ブランチのルート（PR #1 がまだマージ前のため）
+  - URL：<https://sr2200.github.io/MinecraftEnchantmentList/app/>
+- [ ] iPad の Safari で開き、動作を確かめる
+  - [ ] 一覧の表示、チェック、検索（ひらがな）、「未入手のみ表示」
+  - [ ] 書き出し（Safari ではダウンロード）と読み込み（「ファイル」アプリから選ぶ）
+- [ ] iPad で「ホーム画面に追加」し、ホーム画面のアプリとして確かめる
+  - [ ] アイコンと名前、全画面（standalone）で開くか
+  - [ ] 書き出しで共有シートが出て、「ファイル」に保存できるか
+  - [ ] 機内モードでも起動し、チェックが保存されるか
+  - 注意：ホーム画面のアプリと Safari は保存データが別々。Safari で付けたチェックは引き継がれないので、必要なら書き出し／読み込みで移す
+- [ ] 確認で見つかった問題を直す
+- [ ] PR #1 を main にマージする
+- [ ] GitHub Pages の公開元を `main` ブランチに切り替える（Settings → Pages、または `gh api -X PUT repos/sr2200/MinecraftEnchantmentList/pages -f "source[branch]=main" -f "source[path]=/"`）
+  - 切り替えたあと、`docs/enchantment-list` ブランチは消してよい
 - [ ] 公開のときに `sw.js` の `CACHE_VERSION` を自動で変える（例：GitHub Actions でコミットのハッシュを入れる）。手で上げ忘れると、利用者にずっと古いファイルが届くため
-- [ ] スマホから開き、「ホーム画面に追加」とオフラインでの起動を確かめる
+- [ ] トップ（<https://sr2200.github.io/MinecraftEnchantmentList/>）を開いたときにアプリへ案内するか決める（今は README が表示されるだけ）
