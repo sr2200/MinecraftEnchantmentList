@@ -1,5 +1,5 @@
 // アプリのファイルを変更したら CACHE_VERSION を上げる（古いキャッシュが消え、新しいファイルが入る）
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `enchantment-checker-${CACHE_VERSION}`;
 
 const APP_FILES = [

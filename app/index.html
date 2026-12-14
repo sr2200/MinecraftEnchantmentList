@@ -43,11 +43,15 @@
     <script>
       if ("serviceWorker" in navigator) {
         // 新しい版の Service Worker に切り替わったら一度だけ再読み込みし、古い版と新しい版のファイルが混ざらないようにする。
-        // 初めてのインストール（それまで制御されていなかった）ときは再読み込みしない
-        const hadController = Boolean(navigator.serviceWorker.controller);
+        // 初めてのインストール（それまで制御されていなかった）ときの切り替えだけは再読み込みしない
+        let controlled = Boolean(navigator.serviceWorker.controller);
         let reloading = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (!hadController || reloading) return;
+          if (!controlled) {
+            controlled = true;
+            return;
+          }
+          if (reloading) return;
           reloading = true;
           location.reload();
         });

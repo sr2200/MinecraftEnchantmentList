@@ -16,19 +16,42 @@ let checked = new Set();
 let saveError = ""; // 保存に失敗している間のメッセージ。空なら保存できている
 let statusTimer;
 
-function knownIdsOnly(ids) {
-  const knownIds = new Set(enchantments.map((item) => item.id));
-  return new Set(ids.filter((id) => typeof id === "string" && knownIds.has(id)));
+// 一覧にないIDも捨てずに持っておく（新しい版で増えたエンチャントのチェックを、古い版の画面が消さないため）。
+// 一覧にないIDは、表示と件数から外すだけにする
+function stringIdsOnly(ids) {
+  return new Set(ids.filter((id) => typeof id === "string"));
 }
 
-// 一覧にないID（古いデータや壊れた値）は捨てる。一覧の読み込み後に呼ぶこと
+function countKnown(ids) {
+  return enchantments.filter((item) => ids.has(item.id)).length;
+}
+
+const UNREADABLE_KEY = `${STORAGE_KEY}-unreadable`;
+
+// 保存データが読めない形なら、上書きで失わないように別の名前で控えを取ってから空の状態で始める
 function loadChecked() {
+  let raw = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return knownIdsOnly(Array.isArray(saved) ? saved : []);
+    raw = localStorage.getItem(STORAGE_KEY);
   } catch {
     return new Set();
   }
+  if (raw === null) return new Set();
+
+  try {
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved)) return stringIdsOnly(saved);
+  } catch {
+    // 下で控えを取る
+  }
+
+  try {
+    localStorage.setItem(UNREADABLE_KEY, raw);
+    setStatus(`保存データを読めなかったため、空の状態で始めます（元のデータは ${UNREADABLE_KEY} に控えました）`, { sticky: true });
+  } catch {
+    setStatus("保存データを読めなかったため、空の状態で始めます", { sticky: true });
+  }
+  return new Set();
 }
 
 function saveChecked() {
@@ -78,7 +101,7 @@ function conflictNames(ids) {
 }
 
 function updateProgress() {
-  const count = enchantments.filter((item) => checked.has(item.id)).length;
+  const count = countKnown(checked);
   progress.textContent = `${count} / ${enchantments.length} 入手済み`;
   progressBar.max = Math.max(enchantments.length, 1);
   progressBar.value = count;
@@ -101,8 +124,7 @@ function render() {
   if (grouped.size === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
-    const allCollected = enchantments.length > 0 && checked.size > 0
-      && enchantments.every((item) => checked.has(item.id));
+    const allCollected = enchantments.length > 0 && countKnown(checked) === enchantments.length;
     empty.textContent = missingOnly.checked && !query && allCollected
       ? "すべて入手済みです"
       : "該当するエンチャントはありません";
@@ -160,15 +182,26 @@ function onToggle(item, input, card) {
   card.classList.toggle("checked", input.checked);
   updateProgress();
 
-  if (!missingOnly.checked || !input.checked) return;
+  // 「未入手のみ表示」中は入手済みにした行を消す
+  if (missingOnly.checked && input.checked) renderKeepingFocus();
+}
 
-  // 「未入手のみ表示」中は入手済みにした行を消す。キーボード操作のためにフォーカスを次の行へ移す
-  const boxes = [...list.querySelectorAll('input[type="checkbox"]')];
-  const next = boxes[boxes.indexOf(input) + 1] ?? boxes[boxes.indexOf(input) - 1];
-  const nextId = next?.id;
+// 描き直すとチェックボックスが作り直されるので、フォーカスを元の行へ戻す。
+// 元の行が消えていたら次の行（なければ前の行、それもなければ検索欄）へ移す
+function renderKeepingFocus() {
+  const active = document.activeElement;
+  const inList = Boolean(active) && list.contains(active);
+  const order = [...list.querySelectorAll('input[type="checkbox"]')].map((box) => box.id);
+  const index = order.indexOf(active?.id);
+
   render();
-  if (nextId) document.getElementById(nextId)?.focus();
-  else searchInput.focus();
+  if (!inList) return;
+
+  const candidates = index < 0
+    ? []
+    : [...order.slice(index), ...order.slice(0, index).reverse()];
+  const target = candidates.map((id) => document.getElementById(id)).find(Boolean);
+  (target ?? searchInput).focus();
 }
 
 exportButton.addEventListener("click", () => {
@@ -210,12 +243,17 @@ importInput.addEventListener("change", async () => {
     const ids = Array.isArray(backup) ? backup : backup?.checked;
     if (!Array.isArray(ids)) throw new Error("チェック状態の配列形式ではありません");
 
-    const imported = knownIdsOnly(ids);
-    const ignored = ids.filter((id) => !imported.has(id)).length;
-    const ignoredNote = ignored > 0 ? `\n（${ignored} 件は一覧にないため無視します）` : "";
+    const imported = stringIdsOnly(ids);
+    const knownCount = countKnown(imported);
+    const unknownCount = imported.size - knownCount;
+    const invalidCount = ids.filter((id) => typeof id !== "string").length;
+    const notes = [
+      unknownCount > 0 ? `${unknownCount} 件は今の一覧にないため表示されません（データには残します）` : "",
+      invalidCount > 0 ? `${invalidCount} 件はIDとして読めないため無視します` : "",
+    ].filter(Boolean).map((note) => `\n（${note}）`).join("");
 
     const ok = confirm(
-      `${imported.size} 件のチェック状態を読み込みます。${ignoredNote}\n現在のチェック状態（${checked.size} 件）は置き換えられます。よろしいですか？`,
+      `${knownCount} 件のチェック状態を読み込みます。${notes}\n現在のチェック状態（${countKnown(checked)} 件）は置き換えられます。よろしいですか？`,
     );
     if (!ok) {
       setStatus("読み込みを取り消しました");
@@ -241,13 +279,16 @@ missingOnly.addEventListener("change", render);
 window.addEventListener("storage", (event) => {
   if (enchantments.length === 0) return;
   if (event.key !== null && event.key !== STORAGE_KEY) return;
-  checked = loadChecked();
+  const stored = loadChecked();
+  if (saveError) {
+    // この画面のチェックは保存できていないので、置き換えると消えてしまう。両方を合わせて保存し直す
+    checked = new Set([...checked, ...stored]);
+    saveChecked();
+  } else {
+    checked = stored;
+  }
   updateProgress();
-
-  // 描き直すとチェックボックスが作り直されるので、フォーカスを元の要素へ戻す
-  const focusedId = document.activeElement?.id;
-  render();
-  if (focusedId) document.getElementById(focusedId)?.focus();
+  renderKeepingFocus();
 });
 
 async function initialize() {
@@ -258,14 +299,6 @@ async function initialize() {
     namesById = new Map(enchantments.map((item) => [item.id, item.japaneseName]));
 
     checked = loadChecked();
-    // 一覧にないIDを捨てた結果を保存し直す
-    let stored = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // 読めない環境では何もしない（loadChecked が空の状態を返している）
-    }
-    if (stored !== null && stored !== JSON.stringify([...checked])) saveChecked();
 
     updateProgress();
     render();
