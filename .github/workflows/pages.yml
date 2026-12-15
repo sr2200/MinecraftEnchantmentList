@@ -1,0 +1,57 @@
+# GitHub Pages に公開する。
+# 公開の前に app/sw.js の CACHE_VERSION をコミットのハッシュに書き換える。
+# こうすると公開のたびにキャッシュ名が変わり、利用者の端末に新しいファイルが届く。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      # PR #1 をマージするまでは、このブランチから公開する（マージしたら消す）
+      - docs/enchantment-list
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 公開が重なったときは、実行中の公開は止めずに終わらせ、待っているものは最新の1つだけにする
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/configure-pages@v6
+
+      # 「ブランチから公開」のときと同じく Jekyll で組み立てる（README.md などもページになる）
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: CACHE_VERSION をコミットのハッシュにする
+        run: |
+          version="${GITHUB_SHA::12}"
+          # _site は Jekyll のコンテナが root で作るので sudo で書き換える
+          sudo sed -i -E "s/^const CACHE_VERSION = \"[^\"]*\";/const CACHE_VERSION = \"${version}\";/" _site/app/sw.js
+          # 書き換えられなかったら公開を止める（古いキャッシュ名のまま公開しないため）
+          grep -q "^const CACHE_VERSION = \"${version}\";" _site/app/sw.js
+          grep "^const CACHE_VERSION" _site/app/sw.js
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,226 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #111827;
+  color: #f9fafb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.app-header {
+  margin-bottom: 12px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+.progress {
+  margin: 4px 0;
+  font-weight: 700;
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+}
+
+.controls {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #4b5563;
+  border-radius: 12px;
+  background: #1f2937;
+}
+
+.search {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #6b7280;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.toggle input {
+  width: 20px;
+  height: 20px;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #374151;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 元に戻せない操作のボタン */
+button.danger {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status {
+  min-height: 24px;
+  margin: 8px 0;
+  color: #a7f3d0;
+}
+
+.category {
+  margin: 18px 0;
+}
+
+.category h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.enchantment-card {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin: 6px 0;
+  padding: 12px;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  background: #1f2937;
+}
+
+.enchantment-card.checked {
+  border-color: #10b981;
+  background: #064e3b;
+}
+
+.enchantment-card input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}
+
+.enchantment-card label {
+  cursor: pointer;
+}
+
+.name-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.japanese-name {
+  font-weight: 800;
+}
+
+.english-name,
+.level,
+.id {
+  color: #d1d5db;
+  font-size: 0.88rem;
+}
+
+.details {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+  color: #d1d5db;
+  font-size: 0.88rem;
+}
+
+.empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #d1d5db;
+}
+
+@media (min-width: 700px) {
+  .controls {
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+    align-items: end;
+  }
+
+  .backup-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  .controls,
+  .enchantment-card {
+    background: #fff;
+  }
+
+  .enchantment-card.checked {
+    background: #d1fae5;
+  }
+
+  .english-name,
+  .level,
+  .id,
+  .details,
+  .empty {
+    color: #4b5563;
+  }
+
+  button {
+    background: #e5e7eb;
+  }
+
+  button.danger {
+    border-color: #dc2626;
+    color: #b91c1c;
+  }
+
+  .status {
+    color: #047857;
+  }
+}

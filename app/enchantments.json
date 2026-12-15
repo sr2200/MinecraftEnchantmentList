@@ -1,0 +1,550 @@
+[
+  {
+    "id": "protection",
+    "japaneseName": "ダメージ軽減",
+    "englishName": "Protection",
+    "maxLevel": "IV",
+    "category": "防具",
+    "targets": "防具、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [
+      "fire_protection",
+      "blast_protection",
+      "projectile_protection"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "fire_protection",
+    "japaneseName": "火炎耐性",
+    "englishName": "Fire Protection",
+    "maxLevel": "IV",
+    "category": "防具",
+    "targets": "防具、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [
+      "protection",
+      "blast_protection",
+      "projectile_protection"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "blast_protection",
+    "japaneseName": "爆発耐性",
+    "englishName": "Blast Protection",
+    "maxLevel": "IV",
+    "category": "防具",
+    "targets": "防具、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [
+      "protection",
+      "fire_protection",
+      "projectile_protection"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "projectile_protection",
+    "japaneseName": "飛び道具耐性",
+    "englishName": "Projectile Protection",
+    "maxLevel": "IV",
+    "category": "防具",
+    "targets": "防具、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [
+      "protection",
+      "fire_protection",
+      "blast_protection"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "thorns",
+    "japaneseName": "棘の鎧",
+    "englishName": "Thorns",
+    "maxLevel": "III",
+    "category": "防具",
+    "targets": "チェストプレート",
+    "anvilOnly": "ヘルメット、レギンス、ブーツ、カメの甲羅",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "respiration",
+    "japaneseName": "水中呼吸",
+    "englishName": "Respiration",
+    "maxLevel": "III",
+    "category": "防具",
+    "targets": "ヘルメット、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "aqua_affinity",
+    "japaneseName": "水中採掘",
+    "englishName": "Aqua Affinity",
+    "maxLevel": "I",
+    "category": "防具",
+    "targets": "ヘルメット、カメの甲羅",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "swift_sneak",
+    "japaneseName": "スニーク速度上昇",
+    "englishName": "Swift Sneak",
+    "maxLevel": "III",
+    "category": "防具",
+    "targets": "",
+    "anvilOnly": "レギンス",
+    "conflicts": [],
+    "notes": "宝（古代都市でのみ入手）"
+  },
+  {
+    "id": "feather_falling",
+    "japaneseName": "落下耐性",
+    "englishName": "Feather Falling",
+    "maxLevel": "IV",
+    "category": "防具",
+    "targets": "ブーツ",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "depth_strider",
+    "japaneseName": "水中歩行",
+    "englishName": "Depth Strider",
+    "maxLevel": "III",
+    "category": "防具",
+    "targets": "ブーツ",
+    "anvilOnly": "",
+    "conflicts": [
+      "frost_walker"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "frost_walker",
+    "japaneseName": "氷渡り",
+    "englishName": "Frost Walker",
+    "maxLevel": "II",
+    "category": "防具",
+    "targets": "",
+    "anvilOnly": "ブーツ",
+    "conflicts": [
+      "depth_strider"
+    ],
+    "notes": "宝"
+  },
+  {
+    "id": "soul_speed",
+    "japaneseName": "ソウルスピード",
+    "englishName": "Soul Speed",
+    "maxLevel": "III",
+    "category": "防具",
+    "targets": "",
+    "anvilOnly": "ブーツ",
+    "conflicts": [],
+    "notes": "宝（ピグリンとの物々交換、砦の遺跡で入手）"
+  },
+  {
+    "id": "binding_curse",
+    "japaneseName": "束縛の呪い",
+    "englishName": "Curse of Binding",
+    "maxLevel": "I",
+    "category": "防具",
+    "targets": "",
+    "anvilOnly": "防具、エリトラ、くり抜かれたカボチャ、頭、カメの甲羅",
+    "conflicts": [],
+    "notes": "宝・呪い"
+  },
+  {
+    "id": "sharpness",
+    "japaneseName": "ダメージ増加",
+    "englishName": "Sharpness",
+    "maxLevel": "V",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "斧",
+    "conflicts": [
+      "smite",
+      "bane_of_arthropods",
+      "breach",
+      "density",
+      "impaling"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "smite",
+    "japaneseName": "アンデッド特効",
+    "englishName": "Smite",
+    "maxLevel": "V",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "斧、メイス",
+    "conflicts": [
+      "sharpness",
+      "bane_of_arthropods",
+      "breach",
+      "density",
+      "impaling"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "bane_of_arthropods",
+    "japaneseName": "虫特効",
+    "englishName": "Bane of Arthropods",
+    "maxLevel": "V",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "斧、メイス",
+    "conflicts": [
+      "sharpness",
+      "smite",
+      "breach",
+      "density",
+      "impaling"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "knockback",
+    "japaneseName": "ノックバック",
+    "englishName": "Knockback",
+    "maxLevel": "II",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "fire_aspect",
+    "japaneseName": "火属性",
+    "englishName": "Fire Aspect",
+    "maxLevel": "II",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "メイス",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "looting",
+    "japaneseName": "ドロップ増加",
+    "englishName": "Looting",
+    "maxLevel": "III",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣、槍",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "sweeping_edge",
+    "japaneseName": "範囲ダメージ増加",
+    "englishName": "Sweeping Edge",
+    "maxLevel": "III",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "剣",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": "Java版のみ"
+  },
+  {
+    "id": "lunge",
+    "japaneseName": "突進",
+    "englishName": "Lunge",
+    "maxLevel": "III",
+    "category": "近接武器（剣・斧・槍）",
+    "targets": "槍",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": "1.21.11で追加"
+  },
+  {
+    "id": "density",
+    "japaneseName": "重量",
+    "englishName": "Density",
+    "maxLevel": "V",
+    "category": "メイス",
+    "targets": "メイス",
+    "anvilOnly": "",
+    "conflicts": [
+      "breach",
+      "sharpness",
+      "smite",
+      "bane_of_arthropods",
+      "impaling"
+    ],
+    "notes": "落下攻撃のダメージが上がる"
+  },
+  {
+    "id": "breach",
+    "japaneseName": "防具貫通",
+    "englishName": "Breach",
+    "maxLevel": "IV",
+    "category": "メイス",
+    "targets": "メイス",
+    "anvilOnly": "",
+    "conflicts": [
+      "density",
+      "sharpness",
+      "smite",
+      "bane_of_arthropods",
+      "impaling"
+    ],
+    "notes": "相手の防具の効果を下げる"
+  },
+  {
+    "id": "wind_burst",
+    "japaneseName": "ウィンドバースト",
+    "englishName": "Wind Burst",
+    "maxLevel": "III",
+    "category": "メイス",
+    "targets": "",
+    "anvilOnly": "メイス",
+    "conflicts": [],
+    "notes": "宝。落下攻撃の後に上へ跳ね上がる（試練の間の不吉な宝物庫で入手）"
+  },
+  {
+    "id": "efficiency",
+    "japaneseName": "効率強化",
+    "englishName": "Efficiency",
+    "maxLevel": "V",
+    "category": "ツール（ツルハシ・シャベル・斧・クワ）",
+    "targets": "ツルハシ、シャベル、斧、クワ",
+    "anvilOnly": "ハサミ",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "silk_touch",
+    "japaneseName": "シルクタッチ",
+    "englishName": "Silk Touch",
+    "maxLevel": "I",
+    "category": "ツール（ツルハシ・シャベル・斧・クワ）",
+    "targets": "ツルハシ、シャベル、斧、クワ",
+    "anvilOnly": "",
+    "conflicts": [
+      "fortune"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "fortune",
+    "japaneseName": "幸運",
+    "englishName": "Fortune",
+    "maxLevel": "III",
+    "category": "ツール（ツルハシ・シャベル・斧・クワ）",
+    "targets": "ツルハシ、シャベル、斧、クワ",
+    "anvilOnly": "",
+    "conflicts": [
+      "silk_touch"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "power",
+    "japaneseName": "射撃ダメージ増加",
+    "englishName": "Power",
+    "maxLevel": "V",
+    "category": "弓",
+    "targets": "弓",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "punch",
+    "japaneseName": "パンチ",
+    "englishName": "Punch",
+    "maxLevel": "II",
+    "category": "弓",
+    "targets": "弓",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "flame",
+    "japaneseName": "フレイム",
+    "englishName": "Flame",
+    "maxLevel": "I",
+    "category": "弓",
+    "targets": "弓",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "infinity",
+    "japaneseName": "無限",
+    "englishName": "Infinity",
+    "maxLevel": "I",
+    "category": "弓",
+    "targets": "弓",
+    "anvilOnly": "",
+    "conflicts": [
+      "mending"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "multishot",
+    "japaneseName": "拡散",
+    "englishName": "Multishot",
+    "maxLevel": "I",
+    "category": "クロスボウ",
+    "targets": "クロスボウ",
+    "anvilOnly": "",
+    "conflicts": [
+      "piercing"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "piercing",
+    "japaneseName": "貫通",
+    "englishName": "Piercing",
+    "maxLevel": "IV",
+    "category": "クロスボウ",
+    "targets": "クロスボウ",
+    "anvilOnly": "",
+    "conflicts": [
+      "multishot"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "quick_charge",
+    "japaneseName": "高速装填",
+    "englishName": "Quick Charge",
+    "maxLevel": "III",
+    "category": "クロスボウ",
+    "targets": "クロスボウ",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "loyalty",
+    "japaneseName": "忠誠",
+    "englishName": "Loyalty",
+    "maxLevel": "III",
+    "category": "トライデント",
+    "targets": "トライデント",
+    "anvilOnly": "",
+    "conflicts": [
+      "riptide"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "impaling",
+    "japaneseName": "水生特効",
+    "englishName": "Impaling",
+    "maxLevel": "V",
+    "category": "トライデント",
+    "targets": "トライデント",
+    "anvilOnly": "",
+    "conflicts": [
+      "sharpness",
+      "smite",
+      "bane_of_arthropods",
+      "density",
+      "breach"
+    ],
+    "notes": "競合はエンチャント本どうしを金床で合成するときだけ関係する"
+  },
+  {
+    "id": "riptide",
+    "japaneseName": "激流",
+    "englishName": "Riptide",
+    "maxLevel": "III",
+    "category": "トライデント",
+    "targets": "トライデント",
+    "anvilOnly": "",
+    "conflicts": [
+      "loyalty",
+      "channeling"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "channeling",
+    "japaneseName": "召雷",
+    "englishName": "Channeling",
+    "maxLevel": "I",
+    "category": "トライデント",
+    "targets": "トライデント",
+    "anvilOnly": "",
+    "conflicts": [
+      "riptide"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "luck_of_the_sea",
+    "japaneseName": "宝釣り",
+    "englishName": "Luck of the Sea",
+    "maxLevel": "III",
+    "category": "釣り竿",
+    "targets": "釣り竿",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "lure",
+    "japaneseName": "入れ食い",
+    "englishName": "Lure",
+    "maxLevel": "III",
+    "category": "釣り竿",
+    "targets": "釣り竿",
+    "anvilOnly": "",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "unbreaking",
+    "japaneseName": "耐久力",
+    "englishName": "Unbreaking",
+    "maxLevel": "III",
+    "category": "汎用",
+    "targets": "耐久値のある多くのアイテム",
+    "anvilOnly": "ハサミ、火打石と打ち金、盾、ニンジン付きの棒、歪んだキノコ付きの棒、エリトラ、ブラシ",
+    "conflicts": [],
+    "notes": ""
+  },
+  {
+    "id": "mending",
+    "japaneseName": "修繕",
+    "englishName": "Mending",
+    "maxLevel": "I",
+    "category": "汎用",
+    "targets": "",
+    "anvilOnly": "耐久値のあるすべてのアイテム",
+    "conflicts": [
+      "infinity"
+    ],
+    "notes": "宝"
+  },
+  {
+    "id": "vanishing_curse",
+    "japaneseName": "消滅の呪い",
+    "englishName": "Curse of Vanishing",
+    "maxLevel": "I",
+    "category": "汎用",
+    "targets": "",
+    "anvilOnly": "ほとんどのツール、武器、防具、コンパスなど",
+    "conflicts": [],
+    "notes": "宝・呪い"
+  }
+]
