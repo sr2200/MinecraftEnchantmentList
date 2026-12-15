@@ -8,6 +8,7 @@ const missingOnly = document.querySelector("#missingOnly");
 const exportButton = document.querySelector("#exportButton");
 const importButton = document.querySelector("#importButton");
 const importInput = document.querySelector("#importInput");
+const clearButton = document.querySelector("#clearButton");
 const statusMessage = document.querySelector("#status");
 
 let enchantments = [];
@@ -324,6 +325,45 @@ importInput.addEventListener("change", async () => {
   }
 });
 
+// このアプリが localStorage に保存したもの（チェック状態と、読めなかったデータの控え）の名前
+function storedKeys() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key === STORAGE_KEY || key?.startsWith(UNREADABLE_KEY)) keys.push(key);
+  }
+  return keys;
+}
+
+clearButton.addEventListener("click", () => {
+  try {
+    const keys = storedKeys();
+    const backupCount = keys.filter((key) => key !== STORAGE_KEY).length;
+    const backupLine = backupCount > 0 ? `\n読めなかったデータの控え（${backupCount} 件）も消します。` : "";
+    const ok = confirm(
+      `保存データを消し、チェック状態（${countKnown(checked)} 件）をすべて外します。${backupLine}\n`
+      + "元に戻せません。残したい場合は、先に「JSONで書き出し」をしてください。よろしいですか？",
+    );
+    if (!ok) {
+      setStatus("消すのを取り消しました");
+      return;
+    }
+
+    keys.forEach((key) => localStorage.removeItem(key));
+  } catch (error) {
+    setStatus(`保存データを消せませんでした：${error.message}`);
+    return;
+  }
+
+  checked = new Set();
+  lastSaved = new Set();
+  saveError = "";
+  setNotice("");
+  updateProgress();
+  render();
+  setStatus("保存データを消しました");
+});
+
 searchInput.addEventListener("input", render);
 missingOnly.addEventListener("change", render);
 
@@ -373,6 +413,7 @@ async function initialize() {
     render();
     exportButton.disabled = false;
     importButton.disabled = false;
+    clearButton.disabled = false;
   } catch (error) {
     progress.textContent = "データを読み込めませんでした";
     setNotice(`enchantments.json の読み込みに失敗しました：${error.message}`);
