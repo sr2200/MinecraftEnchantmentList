@@ -32,7 +32,7 @@
 
 - [x] `app/manifest.webmanifest`（アプリ名、アイコン、`"display": "standalone"`）
 - [x] `app/sw.js`（Service Workerで全ファイルをキャッシュし、オフラインで動かす）
-  - アプリのファイルを変更したら `sw.js` の `CACHE_VERSION` を上げる（上げないと古いキャッシュが使われ続ける）
+  - `sw.js` の `CACHE_VERSION` は公開のときに自動で書き換わる（タスク4を参照）。手で上げなくてよい
 - [x] `app/icons/` に 192px と 512px のアイコンを置く
   - `tools/make_icons.py` で生成（iOS用の180pxも作る）
 - [x] `index.html` に manifest の読み込みと Service Worker の登録を追加する
@@ -42,7 +42,7 @@
 使う端末は iPad の想定。
 
 - [x] GitHub Pages で試しに公開する（2026-12-14）
-  - 公開元：`docs/enchantment-list` ブランチのルート（PR #1 がまだマージ前のため）
+  - 公開元：`docs/enchantment-list` ブランチ（PR #1 がまだマージ前のため）。2026-12-15 からは GitHub Actions で公開している
   - URL：<https://sr2200.github.io/MinecraftEnchantmentList/app/>
 - [ ] iPad の Safari で開き、動作を確かめる
   - [ ] 一覧の表示、チェック、検索（ひらがな）、「未入手のみ表示」
@@ -54,7 +54,11 @@
   - 注意：ホーム画面のアプリと Safari は保存データが別々。Safari で付けたチェックは引き継がれないので、必要なら書き出し／読み込みで移す
 - [ ] 確認で見つかった問題を直す
 - [ ] PR #1 を main にマージする
-- [ ] GitHub Pages の公開元を `main` ブランチに切り替える（Settings → Pages、または `gh api -X PUT repos/sr2200/MinecraftEnchantmentList/pages -f "source[branch]=main" -f "source[path]=/"`）
-  - 切り替えたあと、`docs/enchantment-list` ブランチは消してよい
-- [ ] 公開のときに `sw.js` の `CACHE_VERSION` を自動で変える（例：GitHub Actions でコミットのハッシュを入れる）。手で上げ忘れると、利用者にずっと古いファイルが届くため
+- [ ] マージしたら、`main` から公開されたか確かめる（`main` へのプッシュで `.github/workflows/pages.yml` が動く）
+  - 確かめたら、`pages.yml` の `branches` と、公開してよいブランチ（github-pages 環境）から `docs/enchantment-list` を外す
+  - そのあと `docs/enchantment-list` ブランチは消してよい
+- [x] 公開のときに `sw.js` の `CACHE_VERSION` を自動で変える（2026-12-15）
+  - `.github/workflows/pages.yml` が Jekyll で組み立て、`CACHE_VERSION` をコミットのハッシュ（12文字）に書き換えてから公開する
+  - GitHub Pages の公開元は「GitHub Actions」（Settings → Pages → Source）
+  - 公開してよいブランチ（Settings → Environments → github-pages）：`main` と `docs/enchantment-list`
 - [ ] トップ（<https://sr2200.github.io/MinecraftEnchantmentList/>）を開いたときにアプリへ案内するか決める（今は README が表示されるだけ）

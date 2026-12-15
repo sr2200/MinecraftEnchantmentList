@@ -1,5 +1,7 @@
-// アプリのファイルを変更したら CACHE_VERSION を上げる（古いキャッシュが消え、新しいファイルが入る）
-const CACHE_VERSION = "v7";
+// CACHE_VERSION は GitHub Pages に公開するときに、コミットのハッシュへ自動で書き換わる
+// （.github/workflows/pages.yml）。名前が変わると古いキャッシュが消え、新しいファイルが入る。
+// 手で上げる必要はない。ローカルで試すときは "dev" のまま
+const CACHE_VERSION = "dev";
 const CACHE_NAME = `enchantment-checker-${CACHE_VERSION}`;
 
 const APP_FILES = [
@@ -18,7 +20,7 @@ const STAGING_NAME = `${CACHE_NAME}-staging`;
 
 // いったん作業用のキャッシュに全部取り込み、すべて成功してから本番のキャッシュへ移す。
 // 途中で失敗しても本番のキャッシュには触れないので、古い版と新しい版のファイルが混ざらない
-// （CACHE_VERSION を上げ忘れて、今の版と同じ名前のキャッシュに入れる場合も含む）
+// （ローカルで "dev" のまま入れ直すときなど、今の版と同じ名前のキャッシュに入れる場合も含む）
 async function precache() {
   await caches.delete(STAGING_NAME);
   const staging = await caches.open(STAGING_NAME);
