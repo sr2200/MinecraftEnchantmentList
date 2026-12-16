@@ -61,11 +61,11 @@
   - 注意：ホーム画面のアプリと Safari は保存データが別々。Safari で付けたチェックは引き継がれないので、必要なら書き出し／読み込みで移す
 - [x] 確認で見つかった問題を直す（2026-12-15：保存データを消すボタンを追加）
 - [x] PR #1 を main にマージする（2026-12-15）
-- [ ] マージしたら、`main` から公開されたか確かめる（`main` へのプッシュで `.github/workflows/pages.yml` が動く）
-  - 確かめたら、`pages.yml` の `branches` と、公開してよいブランチ（github-pages 環境）から `docs/enchantment-list` を外す
-  - そのあと `docs/enchantment-list` ブランチは消してよい
+- [x] マージしたら、`main` から公開されたか確かめる（2026-12-16：PR #2 のマージで公開された）
+  - [x] `pages.yml` の `branches` と、公開してよいブランチ（github-pages 環境）から `docs/enchantment-list` を外す（2026-12-16）
+  - [x] `docs/enchantment-list` ブランチを消す（2026-12-16）
 - [x] 公開のときに `sw.js` の `CACHE_VERSION` を自動で変える（2026-12-15）
   - `.github/workflows/pages.yml` が Jekyll で組み立て、`CACHE_VERSION` をコミットのハッシュ（12文字）に書き換えてから公開する
   - GitHub Pages の公開元は「GitHub Actions」（Settings → Pages → Source）
-  - 公開してよいブランチ（Settings → Environments → github-pages）：`main` と `docs/enchantment-list`
+  - 公開してよいブランチ（Settings → Environments → github-pages）：`main` と `gh-pages`（`gh-pages` は使っていない）
 - [ ] トップ（<https://sr2200.github.io/MinecraftEnchantmentList/>）を開いたときにアプリへ案内するか決める（今は README が表示されるだけ）
