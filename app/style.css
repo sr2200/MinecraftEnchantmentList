@@ -48,6 +48,56 @@ progress {
   background: #1f2937;
 }
 
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+
+.profile-select {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.profile-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #6b7280;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.profile-actions,
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scope-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid #4b5563;
+  border-radius: 12px;
+  background: #1f2937;
+  color: inherit;
+}
+
+.scope-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.scope-message {
+  margin: 0 0 16px;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
 .search {
   display: grid;
   gap: 6px;
@@ -195,8 +245,13 @@ button:disabled {
   }
 
   .controls,
-  .enchantment-card {
+  .enchantment-card,
+  .scope-dialog {
     background: #fff;
+  }
+
+  .scope-dialog {
+    border-color: #d1d5db;
   }
 
   .enchantment-card.checked {
