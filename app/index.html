@@ -19,6 +19,18 @@
         <progress id="progressBar" max="1" value="0" aria-label="収集進捗"></progress>
       </header>
 
+      <section class="profiles" aria-label="データの切り替え">
+        <label class="profile-select">
+          <span>データ</span>
+          <select id="profileSelect" disabled></select>
+        </label>
+        <div class="profile-actions">
+          <button id="newProfileButton" type="button" disabled>新規作成</button>
+          <button id="renameProfileButton" type="button" disabled>名前を変更</button>
+          <button id="deleteProfileButton" class="danger" type="button" disabled>削除</button>
+        </div>
+      </section>
+
       <section class="controls" aria-label="絞り込みとバックアップ">
         <label class="search">
           <span>名前で検索</span>
@@ -39,6 +51,15 @@
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="enchantmentList" class="enchantment-list"></div>
     </main>
+
+    <dialog id="scopeDialog" class="scope-dialog" aria-labelledby="scopeMessage">
+      <p id="scopeMessage" class="scope-message"></p>
+      <div class="dialog-actions">
+        <button id="scopeCurrentButton" type="button"></button>
+        <button id="scopeAllButton" type="button"></button>
+        <button id="scopeCancelButton" type="button">やめる</button>
+      </div>
+    </dialog>
 
     <script src="./app.js"></script>
     <script>
